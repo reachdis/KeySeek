@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+
+# 项目级 .NET SDK(用 tools/dotnet-install.ps1 重建)
+.dotnet/
+
+# 打包产物(scripts/package.ps1 生成)
+build/
+src/Installer/payload.zip
+
+# 离线嵌入模型(约 115MB,仅 scripts/gen_synonyms.py 使用,下载地址见该脚本头部)
+tools/model/
+
+# 日志
+*.log
+
+# IDE
+.vs/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
