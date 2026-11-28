@@ -1,6 +1,11 @@
 # 键搜 KeySeek — PowerToys Run 插件 (v0.1.0)
 
-「键搜 KeySeek」:PowerToys Run 插件——搜索"当前聚焦应用"的命令快捷键与菜单项,点击直接执行。
+[![Release](https://img.shields.io/github/v/release/reachdis/KeySeek)](https://github.com/reachdis/KeySeek/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+![搜索示例:PowerPoint 中搜索"替换"](docs/screenshot.png)
+
+「键搜 KeySeek」:PowerToys Run 插件——搜索"当前聚焦应用"的命令快捷键与菜单项,点击直接执行。**安装最快路径:[Releases](https://github.com/reachdis/KeySeek/releases/latest) 下载 exe 双击**。
 
 内部程序集与安装目录沿用 AppShortcuts(与旧版升级兼容);对用户显示名为「键搜 KeySeek」;激活词 `hk`。
 
