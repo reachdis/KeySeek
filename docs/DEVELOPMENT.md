@@ -5,7 +5,7 @@
 ## 目录结构
 
 ```
-src/AppShortcuts/        插件源码(C# net10.0-windows)
+src/KeySeek/           插件源码(C# net10.0-windows)
   data/*.json            每应用一份数据集(name/keys/keywords/tab/path)
   UiInvoker.cs           UIA 触发引擎
   KeySender.cs           按键解析与发送
@@ -49,7 +49,7 @@ packaging/               安装器模板(ps1 单文件版)
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1 -Version <版本号>
 
 # 开发时手动安装:编译后把 dll/deps.json/plugin.json/data/Images
-# 拷到 %LOCALAPPDATA%\PowerToys\RunPlugins\AppShortcuts\ 并重启 PowerLauncher
+# 拷到 %LOCALAPPDATA%\PowerToys\RunPlugins\KeySeek\ 并重启 PowerLauncher
 ```
 
 csproj 的 PowerToys 引用路径已参数化,换机器/版本:`-p:PowerToysDir=<PowerToys安装目录>`。
