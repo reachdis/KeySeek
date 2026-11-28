@@ -41,6 +41,7 @@ Click a result to execute it in the app you came from. The launcher hotkey is wh
 - Menu-triggered commands (no native shortcut) take ~0.5–1.5 s via UI Automation
 - Keymaps are recorded with app defaults; WeChat / QQ / PotPlayer can be customized in-app, edit [`data/*.json`](src/AppShortcuts/data) if yours differ
 - Command names follow a Chinese Office UI; if yours differ, edit the JSON or [open an issue](https://github.com/reachdis/KeySeek/issues)
+- **OBS Studio**: streaming/recording entries click the actual control buttons via UI Automation, so they work regardless of your custom hotkey bindings (OBS hotkeys are empty by default). Requires the OBS UI in Simplified Chinese; the auto-configuration wizard entry needs OBS in the foreground
 
 ## Development
 

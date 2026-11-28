@@ -41,6 +41,7 @@ PowerPoint · Word · Excel · Blender · Photoshop · After Effects · Chrome �
 - 无原生快捷键、走菜单触发的条目点击后有约 0.5–1.5 秒延迟(UI Automation 定位)
 - 键位按应用默认配置录入;微信 / QQ / PotPlayer 可在应用内自定义,如与你配置不符请改 [`data/*.json`](src/AppShortcuts/data)
 - 命令名按中文版 Office 界面录入,不同语言/版本如有出入,改 JSON 或[提 Issue](https://github.com/reachdis/KeySeek/issues)
+- **OBS Studio**:推流/录制条目通过 UI Automation 点击真实控件按钮,与你在 OBS 里绑定的热键无关(OBS 这些热键默认为空);要求 OBS 界面为简体中文;"自动配置向导"需要 OBS 处于前台
 
 ## 开发
 
