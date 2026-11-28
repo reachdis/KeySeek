@@ -8,8 +8,8 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <AssemblyName>AppShortcutsInstaller</AssemblyName>
-    <RootNamespace>AppShortcutsInstaller</RootNamespace>
+    <AssemblyName>KeySeekInstaller</AssemblyName>
+    <RootNamespace>KeySeekInstaller</RootNamespace>
     <Version>0.1.0</Version>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <DebugType>none</DebugType>

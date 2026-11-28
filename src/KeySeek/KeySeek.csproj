@@ -5,9 +5,9 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <AssemblyName>AppShortcuts</AssemblyName>
+    <AssemblyName>KeySeek</AssemblyName>
     <UseWPF>true</UseWPF>
-    <RootNamespace>AppShortcuts</RootNamespace>
+    <RootNamespace>KeySeek</RootNamespace>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!-- 本机 PowerToys 安装目录;换机器时用 -p:PowerToysDir=... 覆盖 -->

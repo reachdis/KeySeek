@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-namespace AppShortcuts
+namespace KeySeek
 {
     /// <summary>
     /// 把 "Ctrl+Shift+S"、"G, X"、"Numpad0" 这类键位串解析成 VK 并用 SendInput 发给目标窗口。

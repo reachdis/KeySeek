@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace AppShortcuts
+namespace KeySeek
 {
     public sealed class Command
     {

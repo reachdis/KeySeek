@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Automation;
 
-namespace AppShortcuts
+namespace KeySeek
 {
     /// <summary>
     /// 通过 UI Automation 触发 Office 功能区/菜单命令:

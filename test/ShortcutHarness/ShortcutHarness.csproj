@@ -13,7 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\AppShortcuts\AppShortcuts.csproj" />
+    <ProjectReference Include="..\..\src\KeySeek\KeySeek.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-# Capture PowerToys Run search results screenshot.
+﻿# Capture PowerToys Run search results screenshot.
 # Flow: focus PowerPoint -> Alt+Space -> paste query -> capture launcher window -> Esc.
 param([string]$Query = "hk replace", [string]$OutPath = "docs\screenshot.png")
 

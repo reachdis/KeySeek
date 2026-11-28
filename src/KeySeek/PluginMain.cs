@@ -4,14 +4,14 @@ using System.IO;
 using System.Linq;
 using Wox.Plugin;
 
-namespace AppShortcuts
+namespace KeySeek
 {
     /// <summary>
     /// PowerToys Run 插件:搜索"当前聚焦应用"的命令快捷键,点击后把键位模拟发送给该应用。
     /// 无前缀全局搜索 → 只返回当前前台应用的匹配项;
     /// "hk" 前缀 → 浏览当前应用全部快捷键(空查询)或搜索。
     /// </summary>
-    public class AppShortcutsPlugin : IPlugin, IContextMenu
+    public class KeySeekPlugin : IPlugin, IContextMenu
     {
         private const string IconDark = "Images\\app.dark.png";
         private const int MaxResults = 9;
@@ -28,7 +28,7 @@ namespace AppShortcuts
 
         /// <summary>插件安装目录(AppContext.BaseDirectory 指向 PowerToys 根目录,不能用)。</summary>
         internal static string PluginDir =>
-            Path.GetDirectoryName(typeof(AppShortcutsPlugin).Assembly.Location);
+            Path.GetDirectoryName(typeof(KeySeekPlugin).Assembly.Location);
 
         public string IconPath => Path.Combine(PluginDir, IconDark);
 
@@ -155,7 +155,7 @@ namespace AppShortcuts
             results.Add(new Result
             {
                 Title = text,
-                SubTitle = "AppShortcuts",
+                SubTitle = "KeySeek",
                 IcoPath = IconPath,
                 Score = 1,
             });

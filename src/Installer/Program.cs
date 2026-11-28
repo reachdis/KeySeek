@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace AppShortcutsInstaller
+namespace KeySeekInstaller
 {
     internal static class Program
     {
@@ -41,7 +41,7 @@ namespace AppShortcutsInstaller
                         Console.WriteLine("PowerToys: " + (dir ?? "未检测到"));
                         if (dir != null)
                         {
-                            var dest = Path.Combine(dir, "RunPlugins", "AppShortcuts");
+                            var dest = Path.Combine(dir, "RunPlugins", "KeySeek");
                             Console.WriteLine("插件: " + (Directory.Exists(dest) ? "已安装" : "未安装"));
                         }
                         return 0;
@@ -52,7 +52,7 @@ namespace AppShortcutsInstaller
                         Installer.Uninstall(dir);
                         return 0;
                     default:
-                        Console.WriteLine("用法: AppShortcutsInstaller [--check|--install <目录>|--uninstall <目录>]");
+                        Console.WriteLine("用法: KeySeekInstaller [--check|--install <目录>|--uninstall <目录>]");
                         return 1;
                 }
             }
@@ -101,7 +101,7 @@ namespace AppShortcutsInstaller
     internal static class Installer
     {
         public const string Version = "0.1.0";
-        private const string PluginFolder = "AppShortcuts";
+        private const string PluginFolder = "KeySeek";
 
         public static void Install(string ptDir)
         {
@@ -110,6 +110,7 @@ namespace AppShortcutsInstaller
             Log($"PowerToys: {ptDir}");
 
             bool wasRunning = StopRun();
+            RemoveLegacy(dest);
             Directory.CreateDirectory(dest);
             CleanDirectory(dest);
             ExtractPayload(dest);
@@ -135,6 +136,7 @@ namespace AppShortcutsInstaller
             {
                 Log("插件本就未安装");
             }
+            RemoveLegacy(dest);
             if (wasRunning) StartRun(ptDir);
             Log("卸载完成。");
         }
@@ -146,6 +148,17 @@ namespace AppShortcutsInstaller
             if (!File.Exists(Path.Combine(ptDir, "PowerToys.PowerLauncher.exe")))
                 throw new InvalidOperationException("所选目录不是 PowerToys 安装目录(缺少 PowerToys.PowerLauncher.exe): " + ptDir);
             return ptDir;
+        }
+
+        /// <summary>清理 v0.1.0 早期使用过的 AppShortcuts 目录(改名前)。</summary>
+        private static void RemoveLegacy(string dest)
+        {
+            var legacy = Path.Combine(Path.GetDirectoryName(dest), "AppShortcuts");
+            if (Directory.Exists(legacy))
+            {
+                Directory.Delete(legacy, true);
+                Log("已清理旧版目录: " + legacy);
+            }
         }
 
         private static bool StopRun()
@@ -202,7 +215,7 @@ namespace AppShortcutsInstaller
 
         public InstallerForm()
         {
-            Text = $"键搜 KeySeek (AppShortcuts) 安装器 v{Installer.Version}";
+            Text = $"键搜 KeySeek (KeySeek) 安装器 v{Installer.Version}";
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;

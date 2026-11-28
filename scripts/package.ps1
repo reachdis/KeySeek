@@ -7,15 +7,15 @@ $root = Split-Path -Parent $PSScriptRoot
 $dotnet = Join-Path $root ".dotnet\dotnet.exe"
 
 Write-Host "编译插件..."
-& $dotnet build (Join-Path $root "src\AppShortcuts\AppShortcuts.csproj") -c Release -o (Join-Path $root "build\AppShortcuts")
+& $dotnet build (Join-Path $root "src\KeySeek\KeySeek.csproj") -c Release -o (Join-Path $root "build\KeySeek")
 if ($LASTEXITCODE -ne 0) { throw "编译失败" }
 
-$stage = Join-Path $root "build\stage\AppShortcuts"
+$stage = Join-Path $root "build\stage\KeySeek"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-$out = Join-Path $root "build\AppShortcuts"
-Copy-Item (Join-Path $out "AppShortcuts.dll"), (Join-Path $out "AppShortcuts.deps.json"), (Join-Path $out "plugin.json") $stage
+$out = Join-Path $root "build\KeySeek"
+Copy-Item (Join-Path $out "KeySeek.dll"), (Join-Path $out "KeySeek.deps.json"), (Join-Path $out "plugin.json") $stage
 Copy-Item (Join-Path $out "data") (Join-Path $stage "data") -Recurse
 Copy-Item (Join-Path $out "Images") (Join-Path $stage "Images") -Recurse
 Copy-Item (Join-Path $root "packaging\install.ps1") $stage
@@ -47,10 +47,10 @@ Compress-Archive -Path (Join-Path $exeStage "*") -DestinationPath $exePayloadZip
 $payloadSrc = Join-Path $root "src\Installer\payload.zip"
 Copy-Item $exePayloadZip $payloadSrc -Force
 Write-Host "编译安装器 exe..."
-& $dotnet publish (Join-Path $root "src\Installer\Installer.csproj") -c Release -o (Join-Path $root "build\stage\installer")
+& $dotnet publish (Join-Path $root "src\Installer\KeySeekInstaller.csproj") -c Release -o (Join-Path $root "build\stage\installer")
 if ($LASTEXITCODE -ne 0) { throw "安装器编译失败" }
 $exeOut = Join-Path $root ("build\KeySeek-installer-v{0}.exe" -f $Version)
-Copy-Item (Join-Path $root "build\stage\installer\AppShortcutsInstaller.exe") $exeOut -Force
+Copy-Item (Join-Path $root "build\stage\installer\KeySeekInstaller.exe") $exeOut -Force
 Remove-Item $payloadZip -Force -ErrorAction SilentlyContinue
 
 Write-Host ""

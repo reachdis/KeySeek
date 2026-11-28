@@ -7,7 +7,7 @@
   "Version": "0.1.0",
   "Language": "csharp",
   "Website": "https://aka.ms/PowerToys",
-  "ExecuteFileName": "AppShortcuts.dll",
+  "ExecuteFileName": "KeySeek.dll",
   "IcoPathDark": "Images\\app.dark.png",
   "IcoPathLight": "Images\\app.light.png"
 }

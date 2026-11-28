@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-namespace AppShortcuts
+namespace KeySeek
 {
     /// <summary>最近一次(非启动器)前台应用快照。</summary>
     public sealed class ForegroundApp
@@ -73,7 +73,7 @@ namespace AppShortcuts
             _selfPid = (uint)Environment.ProcessId;
             _proc = OnWinEvent;
             _running = true;
-            _thread = new Thread(Run) { IsBackground = true, Name = "AppShortcuts-FgHook" };
+            _thread = new Thread(Run) { IsBackground = true, Name = "KeySeek-FgHook" };
             _thread.Start();
         }
 

@@ -1,11 +1,11 @@
 ﻿# =====================================================================
-#  键搜 KeySeek (AppShortcuts) for PowerToys Run - 单文件安装器
+#  键搜 KeySeek (KeySeek) for PowerToys Run - 单文件安装器
 #  插件载荷(编译产物)已内嵌于本文件,无需其他附件。
 #
 #  用法:
-#    powershell -ExecutionPolicy Bypass -File AppShortcuts-installer.ps1            # 安装
-#    powershell -ExecutionPolicy Bypass -File AppShortcuts-installer.ps1 uninstall # 卸载
-#    powershell -ExecutionPolicy Bypass -File AppShortcuts-installer.ps1 check     # 仅检测
+#    powershell -ExecutionPolicy Bypass -File KeySeek-installer.ps1            # 安装
+#    powershell -ExecutionPolicy Bypass -File KeySeek-installer.ps1 uninstall # 卸载
+#    powershell -ExecutionPolicy Bypass -File KeySeek-installer.ps1 check     # 仅检测
 # =====================================================================
 param(
     [Parameter(Position = 0)][string]$Action = "install",
@@ -14,7 +14,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Version = "__VERSION__"
-$PluginId = "AppShortcuts"
+$PluginId = "KeySeek"
 
 # 插件载荷(zip 的 base64;由 package.ps1 在打包时注入)
 $PayloadB64 = "__PAYLOAD_BASE64__"
@@ -90,7 +90,9 @@ switch ($Action.ToLowerInvariant()) {
         Write-Host "检测到 PowerToys: $pt"
         Stop-Run | Out-Null
 
-        # 载荷解码:base64 -> 临时 zip -> 解压到 RunPlugins\AppShortcuts
+        # 载荷解码:base64 -> 临时 zip -> 解压到 RunPlugins\KeySeek
+        $legacy = Join-Path (Split-Path -Parent $dest) "AppShortcuts"
+        if (Test-Path $legacy) { Remove-Item $legacy -Recurse -Force; Write-Host "已清理旧版目录: $legacy" }
         $tmpZip = Join-Path $env:TEMP ("$PluginId-payload-{0}.zip" -f [Guid]::NewGuid().ToString("N"))
         try {
             [IO.File]::WriteAllBytes($tmpZip, [Convert]::FromBase64String($PayloadB64))

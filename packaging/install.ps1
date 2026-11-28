@@ -1,4 +1,4 @@
-# 安装脚本:随 zip 分发,解压后在 AppShortcuts 文件夹里运行
+﻿# 安装脚本:随 zip 分发,解压后在 KeySeek 文件夹里运行
 #   powershell -ExecutionPolicy Bypass -File install.ps1 [-PowerToysDir <PowerToys 安装目录>]
 param([string]$PowerToysDir = "$env:LOCALAPPDATA\PowerToys")
 
@@ -8,7 +8,7 @@ if (-not (Test-Path (Join-Path $PowerToysDir "PowerToys.PowerLauncher.exe"))) {
     throw "未找到 PowerToys: $PowerToysDir (请用 -PowerToysDir 指定实际安装目录)"
 }
 
-$dest = Join-Path $PowerToysDir "RunPlugins\AppShortcuts"
+$dest = Join-Path $PowerToysDir "RunPlugins\KeySeek"
 Write-Host "停止 PowerToys Run..."
 Get-Process PowerToys.PowerLauncher -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 2

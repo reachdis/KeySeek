@@ -25,7 +25,7 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(ROOT, "..", "src", "AppShortcuts", "data")
+DATA_DIR = os.path.join(ROOT, "..", "src", "KeySeek", "data")
 MODEL_DIR = os.path.join(ROOT, "..", "tools", "model")
 OUT_PATH = os.path.join(ROOT, "..", "build", "synonym_candidates.json")
 

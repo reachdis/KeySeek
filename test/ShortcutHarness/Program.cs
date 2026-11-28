@@ -5,7 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
-using AppShortcuts;
+using KeySeek;
 
 namespace ShortcutHarness
 {
@@ -271,7 +271,7 @@ namespace ShortcutHarness
             bool activated = false;
             for (int i = 0; i < 15 && !activated; i++)
             {
-                activated = AppShortcuts.KeySender.ActivateWindow(mainHwnd);
+                activated = KeySeek.KeySender.ActivateWindow(mainHwnd);
                 if (!activated) Thread.Sleep(1000);
             }
             Console.WriteLine($"激活窗口: {activated}");
@@ -283,20 +283,20 @@ namespace ShortcutHarness
 
             // Office 启动默认进 Backstage(文件菜单/开始屏幕):点"空白演示文稿"进入编辑界面
             var hwnd = mainHwnd;
-            if (!isUwp && AppShortcuts.UiInvoker.InvokeFirst(hwnd, "空白演示文稿", out _))
+            if (!isUwp && KeySeek.UiInvoker.InvokeFirst(hwnd, "空白演示文稿", out _))
             {
                 Console.WriteLine("已通过 UIA 点开空白演示文稿(退出 Backstage)");
                 Thread.Sleep(3500);
             }
             else if (proc.Equals("POWERPNT", StringComparison.OrdinalIgnoreCase))
             {
-                AppShortcuts.KeySender.SendTo(hwnd, "Ctrl+N", out _); // 仅 PowerPoint 需要
+                KeySeek.KeySender.SendTo(hwnd, "Ctrl+N", out _); // 仅 PowerPoint 需要
                 Thread.Sleep(2000);
             }
             Console.WriteLine($"最终窗口句柄: {hwnd}");
 
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            bool ok = AppShortcuts.UiInvoker.Invoke(hwnd, tab, path, out var error);
+            bool ok = KeySeek.UiInvoker.Invoke(hwnd, tab, path, out var error);
             watch.Stop();
             Console.WriteLine($"Invoke({tab} ▸ {string.Join(" ▸ ", path)}) = {ok}  耗时 {watch.ElapsedMilliseconds}ms  {(error ?? "")}");
             if (!ok)
@@ -487,7 +487,7 @@ namespace ShortcutHarness
         private static int DbTest()
         {
             var db = Db.LoadAll(System.IO.Path.Combine(
-                AppContext.BaseDirectory, "..", "..", "..", "..", "src", "AppShortcuts", "data"));
+                AppContext.BaseDirectory, "..", "..", "..", "..", "src", "KeySeek", "data"));
 
             Console.WriteLine($"数据集数: {db.Count}, 应用: {string.Join(", ", db.AppNames())}");
 

@@ -29,6 +29,6 @@ function New-Icon {
     Write-Host "生成 $Path"
 }
 
-New-Item -ItemType Directory -Force -Path "$PSScriptRoot\..\src\AppShortcuts\Images" | Out-Null
-New-Icon -Path "$PSScriptRoot\..\src\AppShortcuts\Images\app.dark.png"  -ColorHex '#E0E0E0'
-New-Icon -Path "$PSScriptRoot\..\src\AppShortcuts\Images\app.light.png" -ColorHex '#333333'
+New-Item -ItemType Directory -Force -Path "$PSScriptRoot\..\src\KeySeek\Images" | Out-Null
+New-Icon -Path "$PSScriptRoot\..\src\KeySeek\Images\app.dark.png"  -ColorHex '#E0E0E0'
+New-Icon -Path "$PSScriptRoot\..\src\KeySeek\Images\app.light.png" -ColorHex '#333333'
