@@ -88,6 +88,15 @@ csproj 的 PowerToys 引用路径已参数化,换机器/版本:`-p:PowerToysDir=
 - 含中文的 .ps1 必须带 UTF-8 BOM,否则 PowerShell 5.1 按 GBK 解析、多字节字符吞引号导致语法错误
 - 抓 PowerToys Run 窗口不能用 `Process.MainWindowHandle`(恒为 0),要按 PID+窗口类名 `HwndWrapper[PowerToys.PowerLauncher` 枚举(见 `scripts/screenshot.ps1`)
 
+**OBS Studio 适配要点**(Steam 版 31.0.0 实测)
+
+- **直启必须设工作目录**:直接 Start-Process `bin4bit\obs64.exe` 而不设 WorkingDirectory 会报 `failed to find locale/en-US.ini`;Steam 版路径示例 `D:\software\steam\steamapps\common\OBS Studioin4bit`
+- **OBS 热键默认为空**:开始/停止录制、推流等全部由用户自行绑定,猜键位必错——数据集改用 UIA 点控件按钮(控制按钮停靠窗),与键位配置无关
+- OBS 31 简体中文界面:按钮是「开始直播/停止直播」(不是"推流");推流/录制/虚拟摄像机控件类型是 `CheckBox`,InvokePattern 可触发
+- Qt 停靠窗:`控制按钮` 等容器是 Window 类型且常标 IsOffscreen=true,但子树可搜——引擎支持容器路径段(`["控制按钮","设置"]`)且离屏过滤仅作用叶子
+- 菜单弹出窗(QMenu)是独立顶层窗口,主窗口树搜不到;引擎按 PID 枚举同进程顶层窗口逐窗搜索
+- 「自动配置向导」在 OBS 非前台时 UIA Invoke 会超时(60s),需 OBS 前台;数据集已标注
+
 **网络**
 
-- 本机代理会掐 HTTP/2 POST 大包,GitHub API 调用须加 `--http1.1`;大 body 用"最小创建 + PATCH 补全"绕过
+- 本机代理会掐 HTTP/2 POST 大包,GitHub API 调用须加 `--http1.1`;**git push 同样会 TLS 握手失败**,仓库已 `git config http.version HTTP/1.1` 固化;大 body 用"最小创建 + PATCH 补全"绕过
