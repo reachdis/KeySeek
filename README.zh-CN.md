@@ -18,7 +18,7 @@
 
 ## 覆盖应用
 
-PowerPoint · Word · Excel · Blender · Photoshop · After Effects · Chrome · Edge · 资源管理器与桌面 · 任务管理器 · VSCode · Windows 设置 · 微信 · QQ —— 共 705 条命令,完整清单见 [`data/`](src/AppShortcuts/data)。
+PowerPoint · Word · Excel · Blender · Photoshop · After Effects · Chrome · Edge · OBS · 资源管理器与桌面 · 任务管理器 · VSCode · Windows 设置 · 微信 · QQ —— 共 723 条命令,完整清单见 [`data/`](src/AppShortcuts/data)。
 
 ## 安装
 

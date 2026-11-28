@@ -18,7 +18,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Supported apps
 
-PowerPoint · Word · Excel · Blender · Photoshop · After Effects · Chrome · Edge · File Explorer & desktop · Task Manager · VSCode · Windows Settings · WeChat · QQ — 705 commands, see [`data/`](src/AppShortcuts/data) for the full list.
+PowerPoint · Word · Excel · Blender · Photoshop · After Effects · Chrome · Edge · OBS Studio · File Explorer & desktop · Task Manager · VSCode · Windows Settings · WeChat · QQ — 723 commands, see [`data/`](src/AppShortcuts/data) for the full list.
 
 ## Install
 
