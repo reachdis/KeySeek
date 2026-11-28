@@ -49,6 +49,7 @@ namespace ShortcutHarness
                 "altf4" => AltF4Test(),
                 "uia" => UiaTest(args),
                 "uiadump" => UiaDump(args),
+                "uiafind" => UiaFind(args),
                 "db" => DbTest(),
                 _ => Help(),
             };
@@ -213,6 +214,7 @@ namespace ShortcutHarness
                     Thread.Sleep(1000);
                 }
             }
+            bool spawnedByUs = false;
             Process p;
             if (proc.Equals("SystemSettings", StringComparison.OrdinalIgnoreCase))
             {
@@ -228,7 +230,8 @@ namespace ShortcutHarness
             }
             else
             {
-                p = Process.GetProcessesByName(proc).FirstOrDefault() ?? StartResolved(proc);
+                p = Process.GetProcessesByName(proc).FirstOrDefault();
+                if (p == null) { p = StartResolved(proc); spawnedByUs = true; }
             }
             string tab = args.Length > 2 ? args[2] : "开始";
             var path = args.Length > 3 ? args[3].Split('/') : new[] { "替换", "替换字体" };
@@ -285,9 +288,9 @@ namespace ShortcutHarness
                 Console.WriteLine("已通过 UIA 点开空白演示文稿(退出 Backstage)");
                 Thread.Sleep(3500);
             }
-            else if (!isUwp)
+            else if (proc.Equals("POWERPNT", StringComparison.OrdinalIgnoreCase))
             {
-                AppShortcuts.KeySender.SendTo(hwnd, "Ctrl+N", out _); // 已在编辑界面时兜底
+                AppShortcuts.KeySender.SendTo(hwnd, "Ctrl+N", out _); // 仅 PowerPoint 需要
                 Thread.Sleep(2000);
             }
             Console.WriteLine($"最终窗口句柄: {hwnd}");
@@ -321,7 +324,7 @@ namespace ShortcutHarness
                 }
                 catch (Exception dex) { Console.WriteLine("转储失败: " + dex.Message); }
                 Console.WriteLine("[FAIL]");
-                try { if (!p.HasExited) p.Kill(); } catch { }
+                if (spawnedByUs) { try { if (!p.HasExited) p.Kill(); } catch { } }
                 return 3;
             }
 
@@ -341,7 +344,7 @@ namespace ShortcutHarness
                 return true;
             }, IntPtr.Zero);
             Console.WriteLine(dialogFound ? "[PASS] 替换字体对话框已出现" : "[FAIL] 未检测到对话框");
-            try { if (!p.HasExited) p.Kill(); } catch { }
+            if (spawnedByUs) { try { if (!p.HasExited) p.Kill(); } catch { } }
             return dialogFound ? 0 : 4;
         }
 
@@ -438,6 +441,34 @@ namespace ShortcutHarness
                 return true;
             }, IntPtr.Zero);
             return result;
+        }
+
+        /// <summary>用与插件一致的 UIA 路径列出名字匹配的元素(位置/可见性/父链/模式)。</summary>
+        private static int UiaFind(string[] args)
+        {
+            string proc = args.Length > 1 ? args[1] : "obs64";
+            string want = args.Length > 2 ? args[2] : "设置";
+            var pl = Process.GetProcessesByName(proc).FirstOrDefault();
+            if (pl == null || pl.MainWindowHandle == IntPtr.Zero) { Console.WriteLine("[FAIL] 无进程/窗口"); return 2; }
+            pl.Refresh();
+            var root = System.Windows.Automation.AutomationElement.FromHandle(pl.MainWindowHandle);
+            var all = root.FindAll(System.Windows.Automation.TreeScope.Descendants, System.Windows.Automation.Condition.TrueCondition);
+            Console.WriteLine("元素总数: " + all.Count);
+            foreach (System.Windows.Automation.AutomationElement e in all)
+            {
+                try
+                {
+                    if (e.Current.Name != want) continue;
+                    var r = e.Current.BoundingRectangle;
+                    var walk = System.Windows.Automation.TreeWalker.ControlViewWalker;
+                    var p2 = walk.GetParent(e); var chain = "";
+                    while (p2 != null && chain.Length < 150) { chain += "[" + p2.Current.Name + "]"; p2 = walk.GetParent(p2); }
+                    var pats = string.Join(",", e.GetSupportedPatterns().Select(x => x.ProgrammaticName.Replace("PatternIdentifiers.", "")));
+                    Console.WriteLine($"  {e.Current.ControlType.ProgrammaticName} offscreen={e.Current.IsOffscreen} rect={r.Width:F0}x{r.Height:F0}@({r.X:F0},{r.Y:F0}) pats=[{pats}] parent={chain}");
+                }
+                catch (Exception ex) { Console.WriteLine("  (err " + ex.Message + ")"); }
+            }
+            return 0;
         }
 
         private static string ReadNotepadText(Process p)

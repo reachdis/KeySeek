@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Automation;
 
@@ -13,6 +14,12 @@ namespace AppShortcuts
     /// </summary>
     public static class UiInvoker
     {
+        // 容器类型:路径中间段匹配到它们时只切换搜索范围,不触发
+        private static readonly ControlType[] ContainerTypes =
+        {
+            ControlType.Window, ControlType.Pane, ControlType.Group, ControlType.ToolBar, ControlType.Custom,
+        };
+
         // 值得触发的控件类型(排除纯容器与静态文本)
         private static readonly ControlType[] InvokableTypes =
         {
@@ -33,6 +40,7 @@ namespace AppShortcuts
             // 激活尽力而为:UIA 的选择/触发模式不依赖前台窗口
             KeySender.ActivateWindow(hwnd);
             Thread.Sleep(150);
+            GetWindowThreadProcessId(hwnd, out uint pid);
 
             AutomationElement root;
             try
@@ -75,7 +83,7 @@ namespace AppShortcuts
             for (int i = 0; i < path.Length; i++)
             {
                 bool isLast = i == path.Length - 1;
-                var el = FindByNameWithRetry(popupScope, path[i]);
+                var el = FindSegment(popupScope, pid, path[i]);
                 if (el == null)
                 {
                     error = $"未找到控件\"{path[i]}\"{(i > 0 ? $"(展开\"{path[i - 1]}\"后)" : "")}";
@@ -87,6 +95,12 @@ namespace AppShortcuts
                     return TryInvoke(el, out error);
                 }
 
+                if (IsContainer(el))
+                {
+                    // 容器段(如 Qt 的停靠窗口):只把搜索范围收窄到它内部
+                    popupScope = el;
+                    continue;
+                }
                 if (!TryExpand(el, out error))
                     return false;
                 Thread.Sleep(200);
@@ -131,30 +145,57 @@ namespace AppShortcuts
             return null;
         }
 
-        /// <summary>带重试的查找:UWP/XAML 页面异步加载、列表虚拟化会让节点延迟出现。
-        /// 持续找不到时滚动可见列表(虚拟化列表只有进入视口的项才在控件树里)再找。</summary>
-        private static AutomationElement FindByNameWithRetry(AutomationElement scope, string want)
+        /// <summary>段查找:主范围快速重试 -> 同进程其他顶层窗口(Qt/OBS 的菜单弹出窗是独立顶层)
+        /// -> 主范围滚动兜底(虚拟化列表只有进入视口的项才在控件树里)。总预算约 3 秒。</summary>
+        private static AutomationElement FindSegment(AutomationElement primary, uint pid, string want)
         {
-            for (int attempt = 0; attempt < 4; attempt++)
+            for (int attempt = 0; attempt < 3; attempt++)
             {
-                var el = FindByName(scope, want);
+                var el = FindByName(primary, want);
                 if (el != null) return el;
-                Thread.Sleep(500);
+                Thread.Sleep(350);
             }
-            // 滚动兜底
-            for (int round = 0; round < 3; round++)
+
+            foreach (var h in TopLevelWindowsOf(pid))
             {
-                if (TryScrollDown(scope))
+                try
+                {
+                    var wroot = AutomationElement.FromHandle(h);
+                    var el = FindByName(wroot, want);
+                    if (el != null) return el;
+                }
+                catch { }
+            }
+
+            for (int round = 0; round < 2; round++)
+            {
+                if (TryScrollDown(primary))
                 {
                     for (int attempt = 0; attempt < 2; attempt++)
                     {
-                        var el = FindByName(scope, want);
+                        var el = FindByName(primary, want);
                         if (el != null) return el;
-                        Thread.Sleep(300);
+                        Thread.Sleep(250);
                     }
                 }
             }
             return null;
+        }
+
+        private static List<IntPtr> TopLevelWindowsOf(uint pid)
+        {
+            var list = new List<IntPtr>();
+            try
+            {
+                EnumWindows((h, l) =>
+                {
+                    GetWindowThreadProcessId(h, out uint p);
+                    if (p == pid && IsWindowVisible(h) && !IsIconic(h)) list.Add(h);
+                    return true;
+                }, IntPtr.Zero);
+            }
+            catch { }
+            return list;
         }
 
         /// <summary>在 scope 子树里找一个可滚动容器并向下滚动一格。</summary>
@@ -203,7 +244,9 @@ namespace AppShortcuts
                 catch { continue; }
                 if (string.IsNullOrWhiteSpace(name)) continue;
 
-                if (!IsInvokableType(el)) continue;
+                if (!IsInvokableType(el) && !IsContainer(el)) continue;
+                // 只对叶子控件过滤离屏;容器(如 Qt 停靠窗)常被标记离屏但子树可搜
+                if (!IsContainer(el) && el.Current.IsOffscreen) continue;
 
                 if (name.Equals(want, StringComparison.Ordinal)) exact.Add(el);
                 else if (name.StartsWith(want, StringComparison.Ordinal)) prefix.Add(el);
@@ -228,6 +271,26 @@ namespace AppShortcuts
             return candidates.FirstOrDefault();
         }
 
+        private static bool IsContainer(AutomationElement el)
+        {
+            try
+            {
+                var ct = el.Current.ControlType;
+                return ct != null && ContainerTypes.Contains(ct);
+            }
+            catch { return false; }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool EnumWindows(EnumProc lpEnumFunc, IntPtr lParam);
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(IntPtr hWnd);
+        [DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr hWnd);
+        private delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+
         private static bool IsInvokableType(AutomationElement el)
         {
             try
@@ -239,6 +302,20 @@ namespace AppShortcuts
         }
 
         private static bool TryInvoke(AutomationElement el, out string error)
+        {
+            error = null;
+            try
+            {
+                return TryInvokeCore(el, out error);
+            }
+            catch (Exception ex)
+            {
+                error = "触发异常(元素可能已失效): " + ex.Message;
+                return false;
+            }
+        }
+
+        private static bool TryInvokeCore(AutomationElement el, out string error)
         {
             error = null;
             object pattern;
@@ -267,6 +344,20 @@ namespace AppShortcuts
         }
 
         private static bool TryExpand(AutomationElement el, out string error)
+        {
+            error = null;
+            try
+            {
+                return TryExpandCore(el, out error);
+            }
+            catch (Exception ex)
+            {
+                error = "展开异常(元素可能已失效): " + ex.Message;
+                return false;
+            }
+        }
+
+        private static bool TryExpandCore(AutomationElement el, out string error)
         {
             error = null;
             object pattern;
